@@ -1,0 +1,25 @@
+name: apply-matext-patch
+on:
+  push:
+    branches: [matext-wgpu-triplanar-specular-aa]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  apply:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: d40def106e5969d0371bb0055f56a97e9a6061ff
+          fetch-depth: 0
+      - name: Download and apply patch
+        run: |
+          git config user.name 'lumenchristishoping-source'
+          git config user.email 'lumenchristishoping@gmail.com'
+          curl -fL -o /tmp/patch.zip 'https://drive.google.com/uc?export=download&id=1fcQoM8Vqi6ytrcUleyBlVD6np9myyXR4'
+          mkdir -p /tmp/patch && unzip -o /tmp/patch.zip -d /tmp/patch
+          git apply /tmp/patch/bloodshot_matext_wgpu.patch
+          git add -A
+          git commit -m 'Add MatExt wgpu side buffer and triplanar/specular AA support'
+          git push origin HEAD:matext-wgpu-triplanar-specular-aa
