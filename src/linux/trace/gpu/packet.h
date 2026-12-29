@@ -18,7 +18,7 @@ typedef struct {
 } Volume;
 typedef struct TraceBuffers {
   Volume volume;
-  Storage batch,objects,result,read,aux;
+  Storage batch,objects,result,read,aux,ext;
   Table nodes,indices,vertices,atlas;
   uint64_t bank_version,maps_version;
   int sky;

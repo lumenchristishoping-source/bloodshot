@@ -366,7 +366,7 @@ static int start(LinearMovie *m, int width, int height, int num, int den) {
   if ((rc = av_frame_get_buffer(m->frame, 32)) < 0) return rc;
   uint8_t *buffer = av_malloc(65536);
   if (!buffer) return AVERROR(ENOMEM);
-  m->out->pb = avio_alloc_context(buffer, 65536, 1, m, NULL, send_bytes, seek_bytes);
+  m->out->pb = avio_alloc_context(buffer, 65536, 1, m, NULL, (int (*)(void*, uint8_t*, int))send_bytes, seek_bytes);
   if (!m->out->pb) {
     av_free(buffer);
     return AVERROR(ENOMEM);

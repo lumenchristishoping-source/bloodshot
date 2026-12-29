@@ -297,7 +297,7 @@ bool bs_dispatch_inputs(Compute *gpu,WGPUCommandEncoder enc,WGPUComputePipeline 
                         const Binding *args,unsigned mask,const Extras *extra,unsigned nx,unsigned ny,unsigned nz) {
   if (!gpu || !gpu->device || is_lost(gpu) || !pipe || !enc || (mask&~511u) || (mask && !args) || !nx || !ny || !nz || nx>65535 || ny>65535 || nz>65535)
     return false;
-  WGPUBindGroupEntry entries[15];
+  WGPUBindGroupEntry entries[16];
   unsigned count=0;
   for (unsigned j=0;mask;j++,mask>>=1) {
     if (!(mask&1)) continue;
@@ -310,7 +310,7 @@ bool bs_dispatch_inputs(Compute *gpu,WGPUCommandEncoder enc,WGPUComputePipeline 
     item->size=args[j].storage.size-args[j].offset;
   }
   if (extra) {
-    if (extra->count>6) return false;
+    if (extra->count>7) return false;
     memcpy(entries+count,extra->entries,extra->count*sizeof *entries);
     count+=extra->count;
   }

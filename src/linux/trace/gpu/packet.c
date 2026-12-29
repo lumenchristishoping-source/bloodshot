@@ -122,11 +122,12 @@ static const Mips *bound_role(const Maps *m,unsigned j) {
 static bool mat_ext_active(const BsMatExt *ext,bool visible) {
   // pt_mediums_attach clears mask on optically inactive ior==1 null-medium boxes
   // so they can stay on wgpu; guard any still-visible medium_id defensively.
-  return ext && (ext->present_bits || ext->matte_group || ext->weather_flags ||
+  return ext && (ext->present_bits || ext->matte_group || (ext->weather_flags & ~BS_WEATHER_TRIPLANAR) ||
                  (visible && ext->medium_id) ||
-                 ext->triplanar_scale!=0.f || ext->dielectric_priority ||
+                 ext->dielectric_priority ||
                  ext->weave_warp || ext->weft_finish || ext->weft_anisotropy!=0.f ||
-                 ext->specular_aa!=0.f || ext->sheer || ext->fiber_tt || ext->fiber_tint);
+                 ext->sheer || ext->fiber_tt || ext->fiber_tint ||
+                 (ext->weather_flags & ~BS_WEATHER_TRIPLANAR));
 }
 const char *pt_layout(const Exposure *e,Layout *p) {
   const World *w=e->world;
@@ -568,7 +569,17 @@ const char *pt_pack(Compute *gpu,TraceBuffers *b,const World *w,const Layout *pl
   }
   bool ok=bs_upload(gpu,&b->objects,packet,bytes);
   free(packet);
-  return ok ? NULL : "cannot upload Scene3D draws";
+  if (ok && w->count) {
+    V4 *ex=malloc(w->count*sizeof(V4));
+    if (!ex) return "cannot stage MatExt";
+    for (unsigned j=0;j<w->count;j++) {
+      const BsMatExt *e=w->objects[j].ext;
+      ex[j]=(V4){e?e->triplanar_scale:0.f,e?e->specular_aa:0.f,0.f,0.f};
+    }
+    ok=bs_upload(gpu,&b->ext,ex,w->count*sizeof(V4));
+    free(ex);
+  }
+  return ok ? NULL : "cannot upload Scene3D draws/MatExt";
 }
 
 // Read-only within the path kernel. Keep the whole (ping-ponged) probe

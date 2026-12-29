@@ -39,6 +39,7 @@ struct Pixel {
 @group(0) @binding(6) var<storage,read> tables:Tables;
 @group(0) @binding(7) var<storage,read_write> pixels:array<Pixel>;
 @group(0) @binding(8) var<storage,read_write> aux:array<vec4f>;
+@group(0) @binding(11) var<storage,read> mat_ext:array<vec4f>;
 
 const none=0xffffffffu;
 const pi=3.141592653589793;

@@ -65,6 +65,15 @@ fn textureMap(index:f32,color:bool,uv:UV)->vec3f {
     }
     return sum/f32(steps);
 }
+fn triMap(index:f32,color:bool,p:vec3f,n:vec3f,s:f32)->vec3f {
+    let w=pow(abs(n),vec3f(4.));
+    let sw=max(1.e-6,w.x+w.y+w.z);
+    let q=p*s;
+    let uv0=UV(vec2f(q.z,q.y),vec2f(0),vec2f(0));
+    let uv1=UV(vec2f(q.x,q.z),vec2f(0),vec2f(0));
+    let uv2=UV(vec2f(q.x,q.y),vec2f(0),vec2f(0));
+    return (textureMap(index,color,uv2)*w.z+textureMap(index,color,uv0)*w.x+textureMap(index,color,uv1)*w.y)/sw;
+}
 fn textureLevelR(index:f32,coord:vec2f,lodIn:f32)->f32 {
     let id=u32(index);
     let info=texelAt(2u*((id&4095u)-1u));
@@ -194,6 +203,9 @@ fn faceAxes(f:Face,n:vec3f)->mat3x3f {
 }
 fn surface(h:Hit,r:Ray,time:f32,width:f32,frame:mat3x3f,raster:bool,allowPom:bool)->Surface {
     let m=objects[h.id];
+    let me=mat_ext[h.id];
+    let tri=me.x;
+    let aa=me.y;
     let surf=face(h,time);
     let a=surf.a;
     let b=surf.b;
@@ -278,7 +290,8 @@ fn surface(h:Hit,r:Ray,time:f32,width:f32,frame:mat3x3f,raster:bool,allowPom:boo
                 blend=smoothstep(0.,.03,min(border.x,border.y));
                 if(blend==0.) {continue;}
             }
-            let sample=textureMap(refs[j],j==0u || j==4u,region);
+            let sample=select(textureMap(refs[j],j==0u || j==4u,region),
+                              triMap(refs[j],j==0u || j==4u,s.point,n,tri),tri>0.);
             switch j {
                 case 0u: {s.base*=sample;}
                 case 1u: {
@@ -288,7 +301,7 @@ fn surface(h:Hit,r:Ray,time:f32,width:f32,frame:mat3x3f,raster:bool,allowPom:boo
                     let nlen=length(b0);
                     if(m.maps.y>0. && nlen>.05 && nlen<.999) {
                         let s2=(1.-nlen)/nlen;
-                        let k=min(m.detail.y,1.5);
+                        let k=min(m.detail.y,1.5)*(1.+2.*aa);
                         roughVar=s2*k*k;
                         hasRoughVar=true;
                         if(!(m.scatter.w>0.)) {

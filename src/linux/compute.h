@@ -21,7 +21,7 @@ typedef struct {
 } Storage;
 
 typedef struct {
-  WGPUBindGroupEntry entries[6];
+  WGPUBindGroupEntry entries[7];
   unsigned count;
 } Extras;
 typedef struct {

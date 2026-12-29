@@ -285,6 +285,12 @@ static const char *trace(Compute *g,TraceBuffers *b,unsigned key,Exposure *e,con
   Extras extra={0};
   err=pt_volume(g,b,w,&packet,&extra);
   if (err) return err;
+  if (w->count && b->ext.handle) {
+    if (extra.count>=7) return "too many wgpu extra bindings";
+    WGPUBindGroupEntry e11=WGPU_BIND_GROUP_ENTRY_INIT;
+    e11.binding=11; e11.buffer=b->ext.handle; e11.offset=0; e11.size=b->ext.size;
+    extra.entries[extra.count++]=e11;
+  }
   // Keep Pixel at 96 bytes: store the optional glossy lobe plane right after
   // the diffuse strip, and the optional eye-media AOV plane right after that.
   bool split=c[BS_CAM_DENOISE_PASSES]!=0;
